@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>职场压力测试 · 三步浅蓝版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        /* 浅蓝色背景 —— 柔和舒适 */
+        body {
+            background-color: #d9eaf5;  /* 浅蓝基调 */
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            line-height: 1.5;
+            color: #043b4c;
+        }
+        /* 主卡片 —— 白色，微圆角，层次分明 */
+        .step-card {
+            background: white;
+            max-width: 950px;
+            width: 100%;
+            border-radius: 36px;
+            box-shadow: 0 20px 35px -8px rgba(2, 55, 75, 0.2);
+            padding: 2.2rem 2rem 2.5rem;
+            transition: all 0.2s;
+        }
+        /* 三个步骤容器，默认隐藏，通过JS显示当前块 */
+        .step {
+            display: none;
+        }
+        .step.active {
+            display: block;
+        }
+
+        /* 封面区 (step1) 简洁 */
+        .cover-content {
+            text-align: left;
+        }
+        .cover-content h1 {
+            font-size: 2.8rem;
+            font-weight: 650;
+            background: linear-gradient(135deg, #115e78, #0a465b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.8rem;
+            letter-spacing: -0.01em;
+        }
+        .cover-desc {
+            font-size: 1.15rem;
+            background: #ecf7fd;
+            padding: 1.2rem 1.8rem;
+            border-radius: 32px;
+            border-left: 8px solid #4f9fb8;
+            color: #0f4457;
+            margin: 1.5rem 0 2.8rem;
+            line-height: 1.6;
+        }
+        .btn-start {
+            background: #146b84;
+            border: none;
+            color: white;
+            font-size: 1.4rem;
+            font-weight: 600;
+            padding: 1rem 3rem;
+            border-radius: 60px;
+            box-shadow: 0 12px 18px -10px #146b8490;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid #b3d9e9;
+            display: inline-block;
+            margin-top: 0.5rem;
+        }
+        .btn-start:hover {
+            background: #0d5369;
+            transform: scale(1.02);
+            box-shadow: 0 16px 24px -12px #0b4b60;
+        }
+
+        /* 题目区域 (step2) */
+        .questions-header {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #115e78;
+            margin-bottom: 0.5rem;
+            border-bottom: 3px solid #cbe5f2;
+            padding-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .question-list {
+            margin: 1.5rem 0 2rem;
+            max-height: 60vh;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+            scrollbar-width: thin;
+            scrollbar-color: #9bc6d9 #ecf3f8;
+        }
+        .question-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        .question-list::-webkit-scrollbar-track {
+            background: #ecf3f8;
+            border-radius: 20px;
+        }
+        .question-list::-webkit-scrollbar-thumb {
+            background: #9bc6d9;
+            border-radius: 20px;
+        }
+        .question-item {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.9rem 0.3rem;
+            border-bottom: 1px solid #deeef7;
+        }
+        .question-item:hover {
+            background-color: #f6fbfe;
+            border-radius: 18px;
+            padding-left: 0.8rem;
+            padding-right: 0.8rem;
+        }
+        .question-text {
+            font-size: 1.02rem;
+            font-weight: 450;
+            flex: 1 1 65%;
+            min-width: 260px;
+            padding-right: 1rem;
+            color: #154e63;
+        }
+        .options {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .options label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 1.2rem;
+            font-weight: 500;
+            cursor: pointer;
+            color: #1b637b;
+            background: white;
+            padding: 0.25rem 1rem 0.25rem 0.5rem;
+            border-radius: 40px;
+            border: 1px solid transparent;
+            transition: all 0.1s;
+        }
+        .options label:hover {
+            background: #dff0f9;
+            border-color: #a0c8dd;
+        }
+        .options input[type="radio"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 1.2rem;
+            height: 1.2rem;
+            border: 2px solid #679bb3;
+            border-radius: 50%;
+            margin-right: 2px;
+            transition: 0.1s;
+            cursor: pointer;
+        }
+        .options input[type="radio"]:checked {
+            border-color: #0e6f90;
+            background-color: #0e6f90;
+            box-shadow: inset 0 0 0 4px white;
+        }
+
+        /* 消息提示条 */
+        .message-banner {
+            background: #fff1dd;
+            border-left: 8px solid #e68a4c;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            margin: 0.5rem 0 1.5rem;
+            color: #914f1f;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .hidden {
+            display: none;
+        }
+
+        /* 按钮组 */
+        .action-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 2rem 0 0.5rem;
+            align-items: center;
+        }
+        .btn {
+            background: white;
+            border: 1.5px solid #bed7e6;
+            padding: 0.7rem 2rem;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            font-weight: 550;
+            color: #115e78;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+        .btn-primary {
+            background: #1f6e89;
+            border-color: #1f6e89;
+            color: white;
+            box-shadow: 0 8px 16px -8px #1f6e89c0;
+        }
+        .btn-primary:hover {
+            background: #115569;
+            border-color: #0e4456;
+        }
+        .btn:hover {
+            background: #e3f1f9;
+            border-color: #90bbd3;
+        }
+        .btn-secondary {
+            background: #ecf7fd;
+            border-color: #aacfe2;
+        }
+
+        /* 结果页面 (step3) */
+        .result-card {
+            background: #f0f9ff;
+            border-radius: 32px;
+            padding: 2rem 2rem;
+            border-left: 8px solid #398ca4;
+            margin: 1.2rem 0 2rem;
+        }
+        .result-score {
+            font-size: 2.6rem;
+            font-weight: 700;
+            color: #003853;
+            line-height: 1.2;
+        }
+        .result-phrase {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1a5e78;
+            margin: 0.3rem 0 1rem;
+        }
+        .result-desc {
+            background: white;
+            border-radius: 24px;
+            padding: 1.3rem 1.8rem;
+            margin: 1.2rem 0;
+            color: #0b3f50;
+            font-size: 1.05rem;
+        }
+        .eval-reference {
+            background: #e0f0f8;
+            border-radius: 24px;
+            padding: 1.3rem 1.8rem;
+            color: #05455b;
+            font-size: 0.98rem;
+            border: 1px solid #b5d5e8;
+            margin-top: 1.8rem;
+        }
+        .eval-reference p {
+            margin: 0.3rem 0;
+        }
+
+        /* 脚注 */
+        .footnote {
+            text-align: center;
+            color: #608b9f;
+            margin-top: 2rem;
+            font-size: 0.9rem;
+        }
+        .btn-backhome {
+            margin-top: 1rem;
+        }
+        hr {
+            border: none;
+            border-top: 2px dashed #b2d3e8;
+            margin: 1.2rem 0;
+        }
+    </style>
+</head>
+<body>
+<div class="step-card">
+    <!-- 步骤1：封面 -->
+    <div id="stepCover" class="step active">
+        <div class="cover-content">
+            <h1>🧊 职场压力测试</h1>
+            <div class="cover-desc">
+                <strong>职业压力的来源</strong> 包括工作特性和不同人的个性特征。下面的测试能够测出你是否受到职业压力的困扰，以及受到困扰的程度，并指导你该如何应对职业压力。
+            </div>
+            <button class="btn-start" id="goToQuestionsBtn">🔍 开始测评 →</button>
+            <div style="margin-top: 2rem; color: #3f788e; font-size: 0.95rem; border-top: 1px solid #cee6f0; padding-top: 1.5rem;">
+                ⏤ 共20题 · 根据真实职场情境编制
+            </div>
+        </div>
+    </div>
+
+    <!-- 步骤2：20道题目 -->
+    <div id="stepQuestions" class="step">
+        <div class="questions-header">
+            <span>📋 完成以下20题</span>
+            <span style="font-size: 0.9rem; background: #e5f2f9; padding: 0.2rem 1rem; border-radius: 30px;">√ 或 ×</span>
+        </div>
+        <!-- 动态消息条（用于提示未完成） -->
+        <div id="questionMessage" class="message-banner hidden">
+            <span>⚠️</span> <span id="messageText"></span>
+        </div>
+        <!-- 题目将动态渲染到这个容器 -->
+        <div id="questionsDynamicContainer" class="question-list"></div>
+
+        <div class="action-group">
+            <button class="btn btn-primary" id="calculateFromQuestions">📊 计算得分 & 看结果</button>
+            <button class="btn" id="resetQuestionsBtn">⟲ 清空选项</button>
+            <button class="btn btn-secondary" id="backToCoverFromQuestions">← 返回封面</button>
+        </div>
+    </div>
+
+    <!-- 步骤3：结果展示 -->
+    <div id="stepResult" class="step">
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.2rem;">
+            <span style="font-size: 2rem;">📄</span>
+            <span style="font-size: 1.7rem; font-weight: 600; color: #125f7a;">你的压力结果</span>
+        </div>
+        <!-- 结果具体内容动态填充 -->
+        <div id="resultDynamicContent" class="result-card"></div>
+
+        <!-- 原始计分评估 (文档原话) 放在结果页下方 -->
+        <div class="eval-reference">
+            <p style="font-weight: 700; margin-bottom: 0.5rem;">📋 原始计分评估</p>
+            <p>✓ 如果回答"√"的在5～10题内，说明你正面临压力，但可以应付。</p>
+            <p>✓ 如果回答"√"的在10～15题内，你已经濒临警戒线了。</p>
+            <p>✓ 如果回答"√"的在15题以上，那表示你已经快燃烧殆尽了。你可以尝试给自己解压，如放自己一天假，到野外散散心；或找咨询师倾诉一下，以释放自己的情绪 ... 相信不久你应对职业压力的能力就会有很好的提高，你会感到压力其实有时也是一种动力。</p>
+        </div>
+
+        <div class="action-group btn-backhome">
+            <button class="btn btn-primary" id="restartFromResult">🔁 重新测试</button>
+            <button class="btn btn-secondary" id="backToCoverFromResult">← 返回封面</button>
+        </div>
+    </div>
+
+    <div class="footnote">
+        职场压力测试 · 三步简洁版
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- 题目数据（完全按照文档）----------
+        const questionTexts = [
+            "你对工作是否已失去兴趣了?",
+            "你最近的工作是否效率减退了?",
+            "在工作上，你的进取心是否降低了?",
+            "工作压力是否比以前大了?",
+            "你感到疲惫或虚弱吗?",
+            "你是否头痛?",
+            "你有胃痛吗?",
+            "你最近体重减轻了吗?",
+            "你睡眠有问题吗?",
+            "你会感到呼吸短促吗?",
+            "你常有挫折感吗?",
+            "你的心情经常改变或沮丧吗?",
+            "你很容易就生气吗?",
+            "你变得比以前更会疑神疑鬼吗?",
+            "你变得比以前更觉得无助了?",
+            "你变得愈来愈没有弹性吗?",
+            "你变得更加挑剔自己和别人的能力?",
+            "你做得很多，但真正做完的很少?",
+            "你自己的幽默感是否比以前减少了?",
+            "你经常使用太多药物(像镇定剂或酒精)来改变你的情绪吗?"
+        ];
+
+        // DOM 元素
+        const stepCover = document.getElementById('stepCover');
+        const stepQuestions = document.getElementById('stepQuestions');
+        const stepResult = document.getElementById('stepResult');
+        const questionsContainer = document.getElementById('questionsDynamicContainer');
+        const messageDiv = document.getElementById('questionMessage');
+        const messageText = document.getElementById('messageText');
+        const resultDynamic = document.getElementById('resultDynamicContent');
+
+        // 按钮
+        const goToQuestionsBtn = document.getElementById('goToQuestionsBtn');
+        const backToCoverFromQuestions = document.getElementById('backToCoverFromQuestions');
+        const backToCoverFromResult = document.getElementById('backToCoverFromResult');
+        const restartFromResult = document.getElementById('restartFromResult');
+        const resetQuestionsBtn = document.getElementById('resetQuestionsBtn');
+        const calculateBtn = document.getElementById('calculateFromQuestions');
+
+        // ---------- 工具函数：切换步骤 ----------
+        function showStep(stepName) {
+            stepCover.classList.remove('active');
+            stepQuestions.classList.remove('active');
+            stepResult.classList.remove('active');
+            if (stepName === 'cover') stepCover.classList.add('active');
+            if (stepName === 'questions') stepQuestions.classList.add('active');
+            if (stepName === 'result') stepResult.classList.add('active');
+        }
+
+        // ---------- 渲染题目 (一次性，避免重复渲染丢失状态) ----------
+        function renderQuestions() {
+            let html = '';
+            questionTexts.forEach((text, idx) => {
+                html += `
+                    <div class="question-item">
+                        <span class="question-text">${idx+1}. ${text}</span>
+                        <div class="options">
+                            <label>
+                                <input type="radio" name="q${idx}" value="yes"> √
+                            </label>
+                            <label>
+                                <input type="radio" name="q${idx}" value="no"> ×
+                            </label>
+                        </div>
+                    </div>
+                `;
+            });
+            questionsContainer.innerHTML = html;
+        }
+
+        // ---------- 重置所有radio (清空选择) ----------
+        function clearAllRadios() {
+            const allRadios = document.querySelectorAll('input[type="radio"]');
+            allRadios.forEach(radio => radio.checked = false);
+        }
+
+        // ---------- 检查是否所有题目都已选择 ----------
+        function allQuestionsAnswered() {
+            for (let i = 0; i < questionTexts.length; i++) {
+                const radios = document.getElementsByName(`q${i}`);
+                let checked = false;
+                for (let r of radios) {
+                    if (r.checked) { checked = true; break; }
+                }
+                if (!checked) return false;
+            }
+            return true;
+        }
+
+        // ---------- 获取回答“√”的数量 ----------
+        function countYesAnswers() {
+            let cnt = 0;
+            for (let i = 0; i < questionTexts.length; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                if (selected && selected.value === 'yes') cnt++;
+            }
+            return cnt;
+        }
+
+        // ---------- 根据√数生成结果对象 (区间按文档微调，避免10重叠：5~10可应付，11~15警戒线，16以上燃烧殆尽) ----------
+        function generateResultFromCount(yesCount) {
+            let level = '';
+            let description = '';
+            let extra = '';
+            if (yesCount >= 5 && yesCount <= 10) {
+                level = '😐 面临压力，但可以应付';
+                description = '你目前正承受一定的工作压力，但还在可调节范围内。适当休息、梳理任务优先级能帮你保持平衡。';
+            } else if (yesCount >= 11 && yesCount <= 15) {
+                level = '⚠️ 濒临警戒线';
+                description = '压力已经明显影响到你的身心状态。需要主动采取解压措施，比如规律运动、与信任的人聊聊。';
+            } else if (yesCount > 15) {
+                level = '🔥 快燃烧殆尽了';
+                description = '你的压力值非常高，急需关注。';
+                extra = '你可以尝试给自己解压，如放自己一天假，到野外散散心；或找咨询师倾诉一下，以释放自己的情绪…… 相信不久你应对职业压力的能力就会有很好的提高，你会感到压力其实有时也是一种动力。';
+            } else {
+                level = '🍃 状态良好，无明显压力';
+                description = '你的工作压力感很低，情绪精力充沛。继续保持健康的生活方式吧。';
+            }
+            return { level, description, extra };
+        }
+
+        // ---------- 填充结果页并显示 ----------
+        function showResultPage() {
+            // 计算得分 (假定已全部选中)
+            const yesCount = countYesAnswers();
+            const res = generateResultFromCount(yesCount);
+
+            let extraHtml = res.extra ? `<p style="margin-top: 0.8rem;">💡 ${res.extra}</p>` : '';
+            resultDynamic.innerHTML = `
+                <div class="result-score">✓ 回答 "√" 共计 ${yesCount} 题</div>
+                <div class="result-phrase">${res.level}</div>
+                <div class="result-desc">
+                    <p>${res.description}</p>
+                    ${extraHtml}
+                </div>
+                <div style="font-size:0.9rem; color: #1a5e78; border-top: 1px solid #bcd7e6; margin-top: 1rem; padding-top: 0.8rem;">
+                    原始对照：5~10题可应付 · 10~15题警戒线 · 15题以上燃烧殆尽
+                </div>
+            `;
+            showStep('result');
+        }
+
+        // ---------- 隐藏消息 ----------
+        function hideMessage() {
+            messageDiv.classList.add('hidden');
+        }
+
+        function showMessage(text) {
+            messageText.innerText = text;
+            messageDiv.classList.remove('hidden');
+        }
+
+        // ---------- 初始化渲染题目 ----------
+        renderQuestions();
+
+        // ---------- 事件绑定 ----------
+
+        // 封面 → 题目页
+        goToQuestionsBtn.addEventListener('click', () => {
+            hideMessage();
+            showStep('questions');
+        });
+
+        // 从题目页返回封面 (同时可清空提示)
+        backToCoverFromQuestions.addEventListener('click', () => {
+            hideMessage();
+            showStep('cover');
+        });
+
+        // 从结果页返回封面
+        backToCoverFromResult.addEventListener('click', () => {
+            showStep('cover');
+        });
+
+        // 重新测试按钮 (结果页) -> 回到封面并清空所有选项
+        restartFromResult.addEventListener('click', () => {
+            clearAllRadios();
+            showStep('cover');
+        });
+
+        // 重置按钮 (清空所有选项，并隐藏消息)
+        resetQuestionsBtn.addEventListener('click', () => {
+            clearAllRadios();
+            hideMessage();
+        });
+
+        // 计算得分并跳转到结果 (如果未完成则提示)
+        calculateBtn.addEventListener('click', () => {
+            if (!allQuestionsAnswered()) {
+                // 找出缺失题号
+                let missing = [];
+                for (let i = 0; i < questionTexts.length; i++) {
+                    const radios = document.getElementsByName(`q${i}`);
+                    let ok = false;
+                    for (let r of radios) if (r.checked) { ok = true; break; }
+                    if (!ok) missing.push(i+1);
+                }
+                const missStr = missing.length > 8 ? missing.slice(0,8).join(', ') + '…等' + missing.length + '题' : missing.join(', ');
+                showMessage(`请先回答所有题目（未选：${missStr}）`);
+                // 保持在题目页
+                showStep('questions');
+                return;
+            }
+            hideMessage();
+            // 全部已选 -> 显示结果页
+            showResultPage();
+        });
+
+        // 可选：从题目页点击“看结果”时如果全部已选，直接展示结果，已经在上方处理
+
+        // 额外：当在结果页重新测试时，除了回封面，还可以重置， restartFromResult 已处理。
+        // 确保封面启动时干净
+        // 如果用户从封面重新开始，不清空选项（方便之前数据保留）但一般在重新测试时重置。重启按钮已重置。
+
+        // 但如果在题目页时手动返回封面，不清空选项，保留状态，也是合理的。
+    })();
+</script>
+</body>
+</html>
